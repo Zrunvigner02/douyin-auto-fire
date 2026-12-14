@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from playwright.async_api import Locator, Page
 
 from app.douyin import DouyinChat, PageOperationError, first_visible
+from app.humanize import human_pause
 from app.models import Message, Sticker
 from app.selectors import IMAGE_INPUTS, MESSAGE_INPUTS, STICKER_BUTTONS, STICKER_PANELS
 
@@ -140,6 +141,8 @@ async def send_text(chat: DouyinChat, content: str) -> None:
     editor = await chat.message_input()
     page = editor.page
     await editor.click()
+    # 拟人：点开输入框后先停顿一下，像真人一样"想了想再打字"
+    await human_pause(page, 250, 700)
     await page.keyboard.insert_text(content)
     try:
         await page.wait_for_function(
@@ -154,7 +157,8 @@ async def send_text(chat: DouyinChat, content: str) -> None:
         raise PageOperationError("文字未能写入聊天输入框") from exc
 
     before = await _mark_latest_outgoing_message(page)
-    await page.wait_for_timeout(300)
+    # 拟人：文字写好到按下发送之间的停顿不再固定
+    await human_pause(page, 400, 1_000)
     await _trigger_send(page)
     await _confirm_outgoing_message(page, before, label="文字", expected_text=content)
 
@@ -216,6 +220,8 @@ async def send_douyin_sticker(page: Page, sticker: Sticker) -> None:
     try:
         button = await first_visible(page, STICKER_BUTTONS)
         await button.click(force=True)
+        # 拟人：表情面板展开后先"扫一眼"再选
+        await human_pause(page, 250, 650)
         panel = await first_visible(page, STICKER_PANELS)
 
         if sticker.category:

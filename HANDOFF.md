@@ -19,8 +19,9 @@
 
 - **上游代码（`app/`、`run.py`、`config/`）一行未改。**
 - 本机新增全部在 `scripts/`、`deploy/`、`.gitignore`、`LOCAL_SETUP.md`、本文件。
-- 当前配置：**15 个目标 × 每条目 2 条消息 = 每天应有 30 条**。
+- 当前配置（2026-12-14）：**17 个目标 × 每条目 2 条消息 = 每天应有 34 条**。
   2 条 = 文字「叮！自动续火花」+ 一个随机抖音原生表情（比心 / 开心）。
+  （名单变动：新增一个好友；移除一个火花已断的好友。真实昵称见本机 config.json。）
 - 时区 `Asia/Shanghai`，按自然日结算。
 
 ## 2. 接手前必须知道的 6 件事
@@ -106,7 +107,16 @@ success，避免当日后续时间点重复运行。开关 `skip_if_renewed_toda
 `.venv/bin/python scripts/list_chats.py --out chats.md`（导出的文件含真实昵称，已 gitignore）。
 确实注销 / 解散的，才从 `config.json` `targets` 删掉，并同步删 `_targets_legend`。
 注意：`make_config.py` 默认会选中**所有带火花标识的会话**，可能顺带加入你不想发的目标；
-要沿用当前名单，请用 `--names-file` 明确列出 15 个名字。
+要沿用当前名单，请用 `--names-file` 明确列出 17 个名字。
+
+### 2026-12-14 拟人化节奏
+
+发送流程加入了随机停顿，让操作不再像机器（模块 `app/humanize.py`）：
+- 点开输入框后停顿 250–700ms；文字写到发送之间 400–1000ms；
+- 表情面板展开后停顿 250–650ms。
+- 全部通过 `page.wait_for_timeout` 实现，**不改变任何发送 / 确认 / 防重复逻辑**。
+- 想关掉（调试或赶速度）：`export DOUYIN_HUMANIZE=0`，此时零停顿。
+- 目标之间本来就有 3–8 秒随机间隔（`config.json` 的 `send_interval_seconds`）。
 
 ### 2026-11-19 三次优化：标记文字发出即成功（表情包失败不补发）
 

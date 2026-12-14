@@ -20,6 +20,8 @@ cookie.json
 # 会话列表导出：含真实好友/群昵称，绝不提交
 chats.json
 chats.md
+chats-*.json
+chats-*.md
 chats-before-remark.json
 chats-current-*.json
 chats-current-*.md
